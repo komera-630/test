@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gram Panchayat Digital Portal v2.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50">
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="grid grid-cols-3 items-center">
+                <div></div>
+                <div class="flex items-center justify-center space-x-4">
+                    <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-2xl">🏛️</span>
+                    </div>
+                    <div class="text-left">
+                        <h1 class="text-2xl font-bold">Gram Panchayat Digital Portal</h1>
+                        <p class="text-blue-100">Complete Citizen Services Platform v2.0</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4 justify-end">
+                    <div id="userInfo" class="text-right hidden">
+                        <p class="font-medium" id="currentUserName">Guest</p>
+                        <p class="text-sm text-blue-200" id="currentUserRole">Not logged in</p>
+                    </div>
+                    <button onclick="logout()" id="logoutBtn" class="hidden bg-red-500 hover:bg-red-600 px-4 py-2 rounded-md transition-colors">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gray-100">
+        <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="text-4xl mb-4">🏛️</div>
+                <h2 class="text-2xl font-bold text-gray-800">Login to Portal</h2>
+                <p class="text-gray-600">Access your Gram Panchayat services</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="loginUsername" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="loginPassword" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Login As</label>
+                    <select id="loginRole" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="citizen">Citizen</option>
+                        <option value="staff">Staff Member</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition-colors">
+                    Login
+                </button>
+            </form>
+            
+            </div>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+        <nav class="bg-white shadow-sm border-b">
+            <div class="container mx-auto px-6">
+                <div class="flex space-x-8">
+                    <div id="citizenNav" class="hidden flex space-x-8">
+                        <button onclick="showSection('dashboard')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">Dashboard</button>
+                        <button onclick="showSection('applications')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">My Applications</button>
+                        <button onclick="showSection('complaints')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">My Complaints</button>
+                        <button onclick="showSection('notices')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">Notices</button>
+                        <button onclick="showSection('profile')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">Profile</button>
+                    </div>
+                    
+                    <div id="staffNav" class="hidden flex space-x-8">
+                        <button onclick="showSection('staff-dashboard')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">Dashboard</button>
+                        <button onclick="showSection('review-applications')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">Review Applications</button>
+                        <button onclick="showSection('manage-complaints')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">Manage Complaints</button>
+                        <button onclick="showSection('notices')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">View Notices</button>
+                        <button onclick="showSection('post-notices')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">Post Notices</button>
+                        <button onclick="showSection('user-profiles')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">User Profiles</button>
+                    </div>
+                    
+                    <div id="adminNav" class="hidden flex space-x-8">
+                        <button onclick="showSection('admin-dashboard')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">Dashboard</button>
+                        <button onclick="showSection('user-management')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">User Management</button>
+                        <button onclick="showSection('notices')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">View Notices</button>
+                        <button onclick="showSection('post-notices')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">Post Notices</button>
+                        <button onclick="showSection('all-applications')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">All Applications</button>
+                        <button onclick="showSection('reports')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">Reports</button>
+                        <button onclick="showSection('csv-management')" class="nav-btn py-4 px-2 border-b-2 border-transparent hover:border-blue-500 transition-colors">CSV Management</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="container mx-auto px-6 py-8">
+            <section id="dashboard" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Citizen Dashboard</h2>
+                
+                <div class="grid md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="font-semibold text-blue-800 mb-2">My Applications</h3>
+                        <p class="text-3xl font-bold text-blue-600" id="userApplicationsCount">0</p>
+                        <p class="text-sm text-blue-600">Total submitted</p>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <h3 class="font-semibold text-green-800 mb-2">Approved</h3>
+                        <p class="text-3xl font-bold text-green-600" id="userApprovedCount">0</p>
+                        <p class="text-sm text-green-600">Applications approved</p>
+                    </div>
+                    <div class="bg-yellow-50 p-6 rounded-lg">
+                        <h3 class="font-semibold text-yellow-800 mb-2">Pending</h3>
+                        <p class="text-3xl font-bold text-yellow-600" id="userPendingCount">0</p>
+                        <p class="text-sm text-yellow-600">Under review</p>
+                    </div>
+                    <div class="bg-purple-50 p-6 rounded-lg">
+                        <h3 class="font-semibold text-purple-800 mb-2">Complaints</h3>
+                        <p class="text-3xl font-bold text-purple-600" id="userComplaintsCount">0</p>
+                        <p class="text-sm text-purple-600">Total complaints</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">📢 Recent Notices</h3>
+                    <div id="dashboardNotices" class="space-y-3">
+                        </div>
+                    <div class="mt-4 text-center">
+                        <button onclick="showSection('notices')" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                            View All Notices →
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Submit New Application</h3>
+                        <form id="newApplicationForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Certificate Type</label>
+                                <select name="certificateType" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                    <option value="">Select Certificate</option>
+                                    <option value="income">Income Certificate</option>
+                                    <option value="caste">Caste Certificate</option>
+                                    <option value="domicile">Domicile Certificate</option>
+                                    <option value="birth">Birth Certificate</option>
+                                    <option value="death">Death Certificate</option>
+                                    <option value="marriage">Marriage Certificate</option>
+                                </select>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                    <input type="text" name="fullName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                                    <input type="tel" name="phone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Purpose</label>
+                                <textarea name="purpose" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3" required></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition-colors">
+                                Submit Application
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Submit Complaint</h3>
+                        <form id="newComplaintForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                                <input type="text" name="subject" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+                                <select name="priority" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                    <option value="low">Low</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                                <textarea name="description" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3" required></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-md transition-colors">
+                                Submit Complaint
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section id="applications" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">My Applications</h2>
+                
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Application ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Certificate Type</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userApplicationsTable" class="bg-white divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="complaints" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">My Complaints</h2>
+                
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Complaint ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userComplaintsTable" class="bg-white divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="notices" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Public Notices</h2>
+                
+                <div id="noticesList" class="space-y-4">
+                    </div>
+            </section>
+
+            <section id="profile" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">My Profile</h2>
+                
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Personal Information</h3>
+                            <form id="profileForm" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                    <input type="text" id="profileName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" readonly>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                                    <input type="text" id="profileUsername" class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100" readonly>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                    <input type="email" id="profileEmail" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                                    <input type="tel" id="profilePhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                                    <textarea id="profileAddress" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3"></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition-colors">
+                                    Update Profile
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Account Statistics</h3>
+                            <div class="space-y-4">
+                                <div class="bg-blue-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-blue-800">Total Applications</h4>
+                                    <p class="text-2xl font-bold text-blue-600" id="profileApplicationsCount">0</p>
+                                </div>
+                                <div class="bg-green-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-green-800">Approved Applications</h4>
+                                    <p class="text-2xl font-bold text-green-600" id="profileApprovedCount">0</p>
+                                </div>
+                                <div class="bg-yellow-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-yellow-800">Pending Applications</h4>
+                                    <p class="text-2xl font-bold text-yellow-600" id="profilePendingCount">0</p>
+                                </div>
+                                <div class="bg-purple-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-purple-800">Total Complaints</h4>
+                                    <p class="text-2xl font-bold text-purple-600" id="profileComplaintsCount">0</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6">
+                                <h4 class="font-medium text-gray-800 mb-2">Recent Activity</h4>
+                                <div id="recentActivity" class="space-y-2 text-sm text-gray-600">
+                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="staff-dashboard" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Staff Dashboard</h2>
+                
+                <div class="grid md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="font-semibold text-blue-800 mb-2">Pending Applications</h3>
+                        <p class="text-3xl font-bold text-blue-600" id="staffPendingCount">0</p>
+                        <p class="text-sm text-blue-600">Need review</p>
+                    </div>
+                    <div class="bg-yellow-50 p-6 rounded-lg">
+                        <h3 class="font-semibold text-yellow-800 mb-2">Open Complaints</h3>
+                        <p class="text-3xl font-bold text-yellow-600" id="staffComplaintsCount">0</p>
+                        <p class="text-sm text-yellow-600">Need attention</p>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <h3 class="font-semibold text-green-800 mb-2">Processed Today</h3>
+                        <p class="text-3xl font-bold text-green-600" id="staffProcessedCount">0</p>
+                        <p class="text-sm text-green-600">Applications handled</p>
+                    </div>
+                    <div class="bg-purple-50 p-6 rounded-lg">
+                        <h3 class="font-semibold text-purple-800 mb-2">Active Users</h3>
+                        <p class="text-3xl font-bold text-purple-600" id="staffUsersCount">0</p>
+                        <p class="text-sm text-purple-600">Registered citizens</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg p-6 mt-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">📢 Recent Notices</h3>
+                    <div id="staffDashboardNotices" class="space-y-3">
+                        </div>
+                    <div class="mt-4 text-center">
+                        <button onclick="showSection('notices')" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                            View All Notices →
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="review-applications" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Review Applications</h2>
+                
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applicant</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Certificate Type</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reviewApplicationsTable" class="bg-white divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="manage-complaints" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Manage Complaints</h2>
+                
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manageComplaintsTable" class="bg-white divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="post-notices" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Post New Notice</h2>
+                
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <form id="newNoticeForm" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Notice Title</label>
+                            <input type="text" name="title" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                            <select name="category" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="general">General</option>
+                                <option value="urgent">Urgent</option>
+                                <option value="meeting">Meeting</option>
+                                <option value="scheme">Government Scheme</option>
+                                <option value="event">Event</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Notice Content</label>
+                            <textarea name="content" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="6" required></textarea>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Valid From</label>
+                                <input type="date" name="validFrom" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Valid Until</label>
+                                <input type="date" name="validUntil" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-md transition-colors">
+                            Post Notice
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="user-profiles" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">User Profiles</h2>
+                
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applications</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Complaints</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userProfilesTable" class="bg-white divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="admin-dashboard" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Administrator Dashboard</h2>
+                
+                <div class="grid md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="font-semibold text-blue-800 mb-2">Total Users</h3>
+                        <p class="text-3xl font-bold text-blue-600" id="adminUsersCount">0</p>
+                        <p class="text-sm text-blue-600">Registered users</p>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <h3 class="font-semibold text-green-800 mb-2">Total Applications</h3>
+                        <p class="text-3xl font-bold text-green-600" id="adminApplicationsCount">0</p>
+                        <p class="text-sm text-green-600">All time</p>
+                    </div>
+                    <div class="bg-yellow-50 p-6 rounded-lg">
+                        <h3 class="font-semibent text-yellow-800 mb-2">Total Complaints</h3>
+                        <p class="text-3xl font-bold text-yellow-600" id="adminComplaintsCount">0</p>
+                        <p class="text-sm text-yellow-600">All time</p>
+                    </div>
+                    <div class="bg-purple-50 p-6 rounded-lg">
+                        <h3 class="font-semibold text-purple-800 mb-2">Active Notices</h3>
+                        <p class="text-3xl font-bold text-purple-600" id="adminNoticesCount">0</p>
+                        <p class="text-sm text-purple-600">Currently active</p>
+                    </div>
+                </div>
+                 <div class="bg-white rounded-lg shadow-lg p-6 mt-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">📢 Recent Notices</h3>
+                    <div id="adminDashboardNotices" class="space-y-3">
+                        </div>
+                    <div class="mt-4 text-center">
+                        <button onclick="showSection('notices')" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                            View All Notices →
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="user-management" class="section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">User Management</h2>
+                    <button onclick="showAddUserModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors">
+                        Add New User
+                    </button>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Username</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userManagementTable" class="bg-white divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="all-applications" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">All Applications</h2>
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Applicant</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Submitted</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allApplicationsTable" class="divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="csv-management" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">CSV Data Management</h2>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Export Data to CSV</h3>
+                        <div class="space-y-4">
+                            <button onclick="exportToCSV('users')" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition-colors">
+                                Export Users Data
+                            </button>
+                            <button onclick="exportToCSV('applications')" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-md transition-colors">
+                                Export Applications Data
+                            </button>
+                            <button onclick="exportToCSV('complaints')" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-2 rounded-md transition-colors">
+                                Export Complaints Data
+                            </button>
+                            <button onclick="exportToCSV('notices')" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 rounded-md transition-colors">
+                                Export Notices Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Import Data from CSV</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Select Data Type</label>
+                                <select id="importDataType" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="users">Users</option>
+                                    <option value="applications">Applications</option>
+                                    <option value="complaints">Complaints</option>
+                                    <option value="notices">Notices</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Upload CSV File</label>
+                                <input type="file" id="csvFileInput" accept=".csv" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <button onclick="importFromCSV()" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-md transition-colors">
+                                Import CSV Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">CSV Templates & Format</h3>
+                        <div class="space-x-2">
+                            <button onclick="downloadTemplate('users')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                                Download Users Template
+                            </button>
+                            <button onclick="downloadTemplate('applications')" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                                Download Applications Template
+                            </button>
+                            <button onclick="downloadTemplate('complaints')" class="bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                                Download Complaints Template
+                            </button>
+                            <button onclick="downloadTemplate('notices')" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                                Download Notices Template
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-medium text-gray-700 mb-2">Users CSV Format:</h4>
+                            <pre class="bg-gray-100 p-3 rounded text-sm overflow-x-auto">id,name,username,password,role,email,phone,address
+1,John Doe,user1,password,citizen,john@email.com,9876543210,123 Main St
+2,Jane Smith,staff1,password,staff,jane@email.com,9876543211,456 Oak Ave</pre>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-gray-700 mb-2">Applications CSV Format:</h4>
+                            <pre class="bg-gray-100 p-3 rounded text-sm overflow-x-auto">id,userId,certificateType,fullName,phone,purpose,status,submittedAt,trackingId
+1,1,income,John Doe,9876543210,Bank loan,pending,2024-01-15,APP001
+2,1,caste,John Doe,9876543210,College admission,approved,2024-01-16,APP002</pre>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-gray-700 mb-2">Complaints CSV Format:</h4>
+                            <pre class="bg-gray-100 p-3 rounded text-sm overflow-x-auto">id,userId,subject,priority,description,status,submittedAt
+1,1,Water supply issue,high,No water for 3 days,pending,2024-01-15
+2,1,Road repair needed,medium,Potholes on main road,in-progress,2024-01-16</pre>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-gray-700 mb-2">Notices CSV Format:</h4>
+                            <pre class="bg-gray-100 p-3 rounded text-sm overflow-x-auto">id,title,category,content,validFrom,validUntil,postedBy,postedAt
+1,Village Meeting,meeting,Monthly meeting on 25th,2024-01-20,2024-01-25,staff1,2024-01-15
+2,New Scheme Launch,scheme,PM Awas Yojana applications,2024-01-15,2024-02-15,staff1,2024-01-15</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="reports" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">System Reports</h2>
+                
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Generate Reports</h3>
+                        <div class="space-y-4">
+                            <button onclick="generateReport('applications')" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition-colors">
+                                Applications Report
+                            </button>
+                            <button onclick="generateReport('complaints')" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-2 rounded-md transition-colors">
+                                Complaints Report
+                            </button>
+                            <button onclick="generateReport('users')" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-md transition-colors">
+                                Users Report
+                            </button>
+                            <button onclick="generateReport('performance')" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 rounded-md transition-colors">
+                                Performance Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Quick Statistics</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Applications This Month:</span>
+                                <span class="font-semibold" id="monthlyApplications">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Approval Rate:</span>
+                                <span class="font-semibold" id="approvalRate">0%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Average Processing Time:</span>
+                                <span class="font-semibold" id="avgProcessingTime">0 days</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Complaints Resolved:</span>
+                                <span class="font-semibold" id="resolvedComplaints">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="reportResults" class="hidden bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Report Results</h3>
+                    <div id="reportContent"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="addUserModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center modal">
+        <div class="bg-white rounded-lg p-8 w-full max-w-md animate-fade-in">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Add New User</h3>
+            <form id="addUserForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                    <input type="text" name="name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" name="username" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" name="password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                    <select name="role" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <option value="citizen">Citizen</option>
+                        <option value="staff">Staff</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <input type="email" name="email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                    <input type="tel" name="phone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition-colors">
+                        Add User
+                    </button>
+                    <button type="button" onclick="hideAddUserModal()" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-md transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="script.js" defer></script>
+<script>
+// API Base URL - Change this to your backend endpoint
+const API_BASE_URL = 'https://your-backend-domain.com/api';
+
+// Authentication token management
+let authToken = null;
+
+// ===================================================================================
+// API SERVICE FUNCTIONS
+// ===================================================================================
+
+// Generic API request function
+async function apiRequest(endpoint, options = {}) {
+    const url = `${API_BASE_URL}${endpoint}`;
+    const config = {
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        },
+        ...options
+    };
+
+    // Add auth token if available
+    if (authToken) {
+        config.headers.Authorization = `Bearer ${authToken}`;
+    }
+
+    try {
+        const response = await fetch(url, config);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || `API error: ${response.status}`);
+        }
+
+        return data;
+    } catch (error) {
+        console.error('API request failed:', error);
+        throw error;
+    }
+}
+
+// Authentication API calls
+async function loginAPI(username, password, role) {
+    const response = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ username, password, role })
+    });
+    
+    // Store the received token
+    if (response.token) {
+        authToken = response.token;
+        localStorage.setItem('authToken', response.token);
+    }
+    
+    return response.user;
+}
+
+async function logoutAPI() {
+    try {
+        await apiRequest('/auth/logout', { method: 'POST' });
+    } catch (error) {
+        console.error('Logout API error:', error);
+    } finally {
+        // Clear token regardless of API success
+        authToken = null;
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('currentUser');
+    }
+}
+
+// Data API calls
+async function getUsers() {
+    return await apiRequest('/users');
+}
+
+async function createUser(userData) {
+    return await apiRequest('/users', {
+        method: 'POST',
+        body: JSON.stringify(userData)
+    });
+}
+
+async function deleteUserAPI(userId) {
+    return await apiRequest(`/users/${userId}`, {
+        method: 'DELETE'
+    });
+}
+
+async function getApplications() {
+    return await apiRequest('/applications');
+}
+
+async function createApplication(applicationData) {
+    return await apiRequest('/applications', {
+        method: 'POST',
+        body: JSON.stringify(applicationData)
+    });
+}
+
+async function updateApplicationStatusAPI(appId, status) {
+    return await apiRequest(`/applications/${appId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status })
+    });
+}
+
+async function getComplaints() {
+    return await apiRequest('/complaints');
+}
+
+async function createComplaint(complaintData) {
+    return await apiRequest('/complaints', {
+        method: 'POST',
+        body: JSON.stringify(complaintData)
+    });
+}
+
+async function updateComplaintStatusAPI(complaintId, status) {
+    return await apiRequest(`/complaints/${complaintId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status })
+    });
+}
+
+async function getNotices() {
+    return await apiRequest('/notices');
+}
+
+async function createNotice(noticeData) {
+    return await apiRequest('/notices', {
+        method: 'POST',
+        body: JSON.stringify(noticeData)
+    });
+}
+
+async function getReports(reportType, filters = {}) {
+    const queryParams = new URLSearchParams(filters).toString();
+    return await apiRequest(`/reports/${reportType}?${queryParams}`);
+}
+
+async function exportDataAPI(dataType) {
+    const response = await apiRequest(`/export/${dataType}`);
+    // The backend should return a URL to download the file or the file itself
+    return response.downloadUrl;
+}
+
+async function importDataAPI(dataType, file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    return await apiRequest(`/import/${dataType}`, {
+        method: 'POST',
+        headers: {
+            // Let the browser set Content-Type for FormData
+        },
+        body: formData
+    });
+}
+
+// ===================================================================================
+// MODIFIED APPLICATION FUNCTIONS (USING API)
+// ===================================================================================
+
+// Initialize application
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if we have an auth token from previous session
+    const savedToken = localStorage.getItem('authToken');
+    if (savedToken) {
+        authToken = savedToken;
+    }
+    
+    setupEventListeners();
+    checkLoginStatus();
+});
+
+// Handle login (modified for API)
+async function handleLogin(event) {
+    event.preventDefault();
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+    const role = document.getElementById('loginRole').value;
+
+    try {
+        // Show loading state
+        const loginBtn = event.target.querySelector('button[type="submit"]');
+        const originalText = loginBtn.textContent;
+        loginBtn.textContent = 'Logging in...';
+        loginBtn.disabled = true;
+
+        const user = await loginAPI(username, password, role);
+        
+        currentUser = user;
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        showMainApp();
+    } catch (error) {
+        alert('Login failed: ' + error.message);
+    } finally {
+        // Reset button state
+        const loginBtn = event.target.querySelector('button[type="submit"]');
+        loginBtn.textContent = 'Login';
+        loginBtn.disabled = false;
+    }
+}
+
+// Handle new application (modified for API)
+async function handleNewApplication(event) {
+    event.preventDefault();
+    const formData = new FormData(event.target);
+    
+    const applicationData = {
+        certificateType: formData.get('certificateType'),
+        fullName: formData.get('fullName'),
+        phone: formData.get('phone'),
+        purpose: formData.get('purpose')
+    };
+    
+    try {
+        const newApplication = await createApplication(applicationData);
+        event.target.reset();
+        updateDashboardStats();
+        alert(`Application submitted successfully! Tracking ID: ${newApplication.trackingId}`);
+    } catch (error) {
+        alert('Failed to submit application: ' + error.message);
+    }
+}
+
+// Handle new complaint (modified for API)
+async function handleNewComplaint(event) {
+    event.preventDefault();
+    const formData = new FormData(event.target);
+    
+    const complaintData = {
+        subject: formData.get('subject'),
+        priority: formData.get('priority'),
+        description: formData.get('description')
+    };
+    
+    try {
+        await createComplaint(complaintData);
+        event.target.reset();
+        updateDashboardStats();
+        alert('Complaint submitted successfully!');
+    } catch (error) {
+        alert('Failed to submit complaint: ' + error.message);
+    }
+}
+
+// Handle new notice (modified for API)
+async function handleNewNotice(event) {
+    event.preventDefault();
+    const formData = new FormData(event.target);
+    
+    const noticeData = {
+        title: formData.get('title').trim(),
+        category: formData.get('category'),
+        content: formData.get('content').trim(),
+        validFrom: formData.get('validFrom'),
+        validUntil: formData.get('validUntil')
+    };
+    
+    try {
+        await createNotice(noticeData);
+        event.target.reset();
+        updateDashboardStats();
+        alert('Notice posted successfully!');
+    } catch (error) {
+        alert('Failed to post notice: ' + error.message);
+    }
+}
+
+// Load user applications (modified for API)
+async function loadUserApplications() {
+    try {
+        showLoading('userApplicationsTable');
+        const userApps = await getApplications();
+        const tbody = document.getElementById('userApplicationsTable');
+        
+        // Filter to current user's applications if needed
+        const userApplications = currentUser.role === 'citizen' 
+            ? userApps.filter(app => app.userId === currentUser.id)
+            : userApps;
+            
+        tbody.innerHTML = userApplications.map(app => `
+            <tr>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${app.trackingId}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${app.certificateType.charAt(0).toUpperCase() + app.certificateType.slice(1)}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full status-${app.status}">
+                        ${app.status.toUpperCase()}
+                    </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${app.submittedAt}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button onclick="downloadCertificate(${app.id})" class="text-blue-600 hover:text-blue-900 mr-3">Download</button>
+                    <button onclick="trackApplication('${app.trackingId}')" class="text-green-600 hover:text-green-900">Track</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        document.getElementById('userApplicationsTable').innerHTML = `
+            <tr>
+                <td colspan="5" class="px-6 py-4 text-center text-red-600">
+                    Failed to load applications: ${error.message}
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// Update application status (modified for API)
+async function updateApplicationStatus(appId, status) {
+    try {
+        await updateApplicationStatusAPI(appId, status);
+        loadReviewApplications();
+        updateDashboardStats();
+        alert(`Application status updated to ${status}!`);
+    } catch (error) {
+        alert('Failed to update application status: ' + error.message);
+    }
+}
+
+// Update complaint status (modified for API)
+async function updateComplaintStatus(complaintId, status) {
+    try {
+        await updateComplaintStatusAPI(complaintId, status);
+        updateDashboardStats();
+        alert(`Complaint status updated to ${status}!`);
+    } catch (error) {
+        alert('Failed to update complaint status: ' + error.message);
+    }
+}
+
+// Load user management (modified for API)
+async function loadUserManagement() {
+    try {
+        showLoading('userManagementTable');
+        const allUsers = await getUsers();
+        const tbody = document.getElementById('userManagementTable');
+        tbody.innerHTML = allUsers.map(user => `
+            <tr>
+                <td class="px-6 py-4 text-sm text-gray-900">${user.id}</td>
+                <td class="px-6 py-4 text-sm text-gray-500">${user.name}</td>
+                <td class="px-6 py-4 text-sm text-gray-500">${user.username}</td>
+                <td class="px-6 py-4 text-sm text-gray-500">${user.role}</td>
+                <td class="px-6 py-4 text-sm text-gray-500">${user.email}</td>
+                <td class="px-6 py-4 text-sm text-gray-500">${user.phone}</td>
+                <td class="px-6 py-4 text-sm font-medium">
+                    <button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-900">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        document.getElementById('userManagementTable').innerHTML = `
+            <tr>
+                <td colspan="7" class="px-6 py-4 text-center text-red-600">
+                    Failed to load users: ${error.message}
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// Handle add user (modified for API)
+async function handleAddUser(event) {
+    event.preventDefault();
+    const formData = new FormData(event.target);
+    
+    const userData = {
+        name: formData.get('name'),
+        username: formData.get('username'),
+        password: formData.get('password'),
+        role: formData.get('role'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        address: ''
+    };
+    
+    try {
+        await createUser(userData);
+        hideAddUserModal();
+        loadUserManagement();
+        updateDashboardStats();
+        alert('User added successfully!');
+    } catch (error) {
+        alert('Failed to add user: ' + error.message);
+    }
+}
+
+// Delete user (modified for API)
+async function deleteUser(userId) {
+    if (userId === currentUser.id) {
+        alert('You cannot delete your own account.');
+        return;
+    }
+    
+    if (confirm('Are you sure you want to delete this user?')) {
+        try {
+            await deleteUserAPI(userId);
+            loadUserManagement();
+            updateDashboardStats();
+            alert('User deleted successfully!');
+        } catch (error) {
+            alert('Failed to delete user: ' + error.message);
+        }
+    }
+}
+
+// Export data (modified for API)
+async function exportToCSV(dataType) {
+    try {
+        const downloadUrl = await exportDataAPI(dataType);
+        // Create a temporary link to trigger download
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        link.setAttribute('download', `${dataType}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    } catch (error) {
+        alert('Failed to export data: ' + error.message);
+    }
+}
+
+// Import data (modified for API)
+async function importFromCSV() {
+    const file = document.getElementById('csvFileInput').files[0];
+    const dataType = document.getElementById('importDataType').value;
+    
+    if (!file) {
+        alert('Please select a file.');
+        return;
+    }
+    
+    try {
+        await importDataAPI(dataType, file);
+        alert('Data imported successfully!');
+        // Refresh the current view
+        const currentSection = document.querySelector('.section:not(.hidden)').id;
+        loadSectionData(currentSection);
+    } catch (error) {
+        alert('Failed to import data: ' + error.message);
+    }
+}
+
+// Generate report (modified for API)
+async function generateReport(reportType) {
+    try {
+        const reportData = await getReports(reportType);
+        const reportResults = document.getElementById('reportResults');
+        const reportContent = document.getElementById('reportContent');
+        
+        let content = `<h4 class="text-xl font-semibold mb-4">${reportType.charAt(0).toUpperCase() + reportType.slice(1)} Report</h4>`;
+        
+        // Format report based on type
+        switch(reportType) {
+            case 'applications':
+                content += formatApplicationsReport(reportData);
+                break;
+            case 'complaints':
+                content += formatComplaintsReport(reportData);
+                break;
+            case 'users':
+                content += formatUsersReport(reportData);
+                break;
+            case 'performance':
+                content += formatPerformanceReport(reportData);
+                break;
+            default:
+                content += '<p>Report generated.</p>';
+        }
+        
+        reportContent.innerHTML = content;
+        reportResults.classList.remove('hidden');
+    } catch (error) {
+        alert('Failed to generate report: ' + error.message);
+    }
+}
+
+// Logout function (modified for API)
+async function logout() {
+    try {
+        await logoutAPI();
+    } catch (error) {
+        console.error('Logout error:', error);
+    } finally {
+        showLoginScreen();
+    }
+}
+
+// ===================================================================================
+// HELPER FUNCTIONS
+// ===================================================================================
+
+function showLoading(elementId) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.innerHTML = `
+            <tr>
+                <td colspan="10" class="px-6 py-4 text-center">
+                    <div class="flex justify-center items-center">
+                        <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+                        <span class="ml-2">Loading...</span>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// Format report functions (example implementations)
+function formatApplicationsReport(data) {
+    return `
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h5 class="font-semibold">Total Applications</h5>
+                <p class="text-2xl">${data.total}</p>
+            </div>
+            <div class="bg-green-50 p-4 rounded-lg">
+                <h5 class="font-semibold">Approved</h5>
+                <p class="text-2xl">${data.approved}</p>
+            </div>
+        </div>
+        <table class="min-w-full mt-4">
+            <thead>
+                <tr>
+                    <th class="text-left">Certificate Type</th>
+                    <th class="text-left">Count</th>
+                    <th class="text-left">Approval Rate</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${data.byType.map(item => `
+                    <tr>
+                        <td class="py-2">${item.type}</td>
+                        <td class="py-2">${item.count}</td>
+                        <td class="py-2">${item.approvalRate}%</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+// Similar functions for other report types would be implemented here
+
+// Initialize the application
+// Note: We've removed the loadData() function as we're now using API calls
+</script>
+</body>
+</html>
